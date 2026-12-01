@@ -1,0 +1,70 @@
+[
+  {
+    "version": "1.2.0",
+    "date": "2026-12-01",
+    "title": "Release-Screen, Release-Prüfung & Datenbank-Sync",
+    "summary": "Einheitlicher Release-Screen mit direkter Web-Route, automatischer Release-Prüfung sowie optimierter Datenbank-Synchronisation und Benutzerführung.",
+    "changes": [
+      {
+        "type": "feature",
+        "text": "Neuer Material-3-Release-Screen (Releases & Neuerungen) im Hauptmenü mit direkter Web-Route (#/releases und ?view=releases)."
+      },
+      {
+        "type": "feature",
+        "text": "Automatische Release-Prüfung (tool/check_release.dart) und GitHub Actions Workflows für Android-APK und Web-Deployment."
+      },
+      {
+        "type": "improvement",
+        "text": "Einklappbare Kategorien mit Rezeptzählern, Schlagwort-Zähler sowie lokale Zwischenspeicherung synchronisierter Rezepte."
+      },
+      {
+        "type": "fix",
+        "text": "Verbesserte Darstellung des Menüplaners auf kompakten Smartphones ohne Layout-Überlauf."
+      }
+    ]
+  },
+  {
+    "version": "1.1.0",
+    "date": "2026-11-20",
+    "title": "KI-Kühlschrank, Kochbuch-Scan & Enkel-Modus",
+    "summary": "Vier Wege für neue Rezepte inklusive Gemini-KI-Kühlschrankgenerator, OCR-Kochbuch-Scan, Enkel-Grossschrift-Modus und Dunkelmodus.",
+    "changes": [
+      {
+        "type": "feature",
+        "text": "KI-Kühlschrank-Rezeptgenerator (Google Gemini) mit Zutaten-Chips, Ernährungsweise und automatischer Kategorisierung."
+      },
+      {
+        "type": "feature",
+        "text": "Kochbuch-Scan (OCR) zur automatischen Erkennung von Titel, Zutatenmengen und Zubereitungsschritten."
+      },
+      {
+        "type": "feature",
+        "text": "Enkel-Modus (Grossschrift & vergrösserte Bedienelemente) sowie umschaltbarer Hell-/Dunkelmodus."
+      },
+      {
+        "type": "improvement",
+        "text": "Multi-Token-Suche mit Umlaut-Toleranz und Web-Import über Schweizer und deutsche Rezeptportale."
+      }
+    ]
+  },
+  {
+    "version": "1.0.0",
+    "date": "2026-11-04",
+    "title": "Erste Version von Rezeptschatz",
+    "summary": "Grundversion der Rezeptschatz-App für Tablet, Smartphone, Desktop und PWA mit Rezeptverwaltung, Einkaufsliste, Menüplaner und Raspberry-Pi-Synchronisation.",
+    "changes": [
+      {
+        "type": "feature",
+        "text": "Rezeptübersicht mit Volltextsuche, Kategorie- & Schlagwortfiltern, Favoriten und dynamischem Portionsrechner."
+      },
+      {
+        "type": "feature",
+        "text": "Interaktive Einkaufsliste und Wochen-Menüplaner mit 1-Klick-Übernahme der Wochenzutaten."
+      },
+      {
+        "type": "feature",
+        "text": "Live-Datenbankabgleich mit Raspberry Pi 5 / Laragon Server, COOKmate-Import und integrierte Benutzeranleitung."
+      }
+    ]
+  }
+]
