@@ -91,9 +91,7 @@ class RezeptSchatzTopBar extends StatelessWidget {
                                     ),
                                     if (!isCompactPhone)
                                       Text(
-                                        controller.useProdServer
-                                            ? 'Raspberry Pi 5 • rhz.internet-box.ch:8449'
-                                            : 'Laragon Dev • Rezeptschatz.test:8081',
+                                        'Server • ${controller.prodServerUrl.replaceFirst(RegExp(r'^https?://'), '')}',
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           color: Colors.white
@@ -290,7 +288,9 @@ class RezeptSchatzTopBar extends StatelessWidget {
       tooltip: 'Benutzerkonto & Geräte-Einstellungen',
       offset: const Offset(0, 44),
       onSelected: (value) {
-        if (value == 'sync_db') {
+        if (value == 'server_login') {
+          Navigator.of(context).pushNamed('/server-login');
+        } else if (value == 'sync_db') {
           showDatabaseSyncDialog(context, controller);
         } else if (value == 'manual') {
           controller.navigateTo(AppSection.manual);
@@ -335,13 +335,8 @@ class RezeptSchatzTopBar extends StatelessWidget {
             ),
           );
         } else if (value == 'logout') {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'Angemeldet als ${controller.userName} (Lokale & PWA-Sitzung aktiv).',
-              ),
-            ),
-          );
+          controller.logout();
+          Navigator.of(context).pushNamed('/server-login');
         }
       },
       itemBuilder: (context) => [
@@ -411,6 +406,15 @@ class RezeptSchatzTopBar extends StatelessWidget {
         ),
         const PopupMenuDivider(),
         const PopupMenuItem(
+          value: 'server_login',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.login_rounded, color: Color(0xFF2E7D32)),
+            title: Text('Server-Anmeldung'),
+          ),
+        ),
+        const PopupMenuItem(
           value: 'sync_db',
           child: ListTile(
             dense: true,
@@ -473,15 +477,7 @@ class RezeptSchatzTopBar extends StatelessWidget {
             ),
           ),
         ),
-        const PopupMenuItem(
-          value: 'pwa',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.devices, color: Color(0xFF2E7D32)),
-            title: Text('Installation: Android, Samsung Tablet & Apple (iOS/iPad)'),
-          ),
-        ),
+   
         const PopupMenuItem(
           value: 'password',
           child: ListTile(
@@ -491,28 +487,8 @@ class RezeptSchatzTopBar extends StatelessWidget {
             title: Text('Passwort ändern'),
           ),
         ),
-        PopupMenuItem(
-          value: 'toggle_server',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.dns_outlined),
-            title: Text(
-              controller.useProdServer
-                  ? 'Zu Laragon Dev wechseln'
-                  : 'Zu Raspberry Pi Prod wechseln',
-            ),
-          ),
-        ),
-        const PopupMenuItem(
-          value: 'admin',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.terminal),
-            title: Text('Administration & Server (Raspberry Pi)'),
-          ),
-        ),
+
+   
         const PopupMenuDivider(),
         const PopupMenuItem(
           value: 'logout',
@@ -867,17 +843,7 @@ class RezeptSchatzTopBar extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Row(
-          children: [
-            Icon(Icons.devices, color: Color(0xFF2E7D32)),
-            SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Installation auf Android-Handys, Samsung Tablets & Apple-Geräten',
-              ),
-            ),
-          ],
-        ),
+    
         content: const SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

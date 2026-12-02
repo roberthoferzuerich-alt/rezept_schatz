@@ -122,7 +122,6 @@ class _DatabaseSyncDialogState extends State<_DatabaseSyncDialog> {
   late final TextEditingController _serverUrlCtrl;
   late final TextEditingController _emailCtrl;
   late final TextEditingController _passwordCtrl;
-  late bool _useProd;
   bool _replaceLocal = true;
   bool _obscurePassword = true;
   bool _isRunning = false;
@@ -133,8 +132,7 @@ class _DatabaseSyncDialogState extends State<_DatabaseSyncDialog> {
   void initState() {
     super.initState();
     final c = widget.controller;
-    _useProd = c.useProdServer;
-    _serverUrlCtrl = TextEditingController(text: c.activeServerUrl);
+    _serverUrlCtrl = TextEditingController(text: c.prodServerUrl);
     _emailCtrl = TextEditingController(text: c.userEmail);
     _passwordCtrl = TextEditingController(text: c.userPassword);
     _statusMessage = widget.initialError;
@@ -176,7 +174,10 @@ class _DatabaseSyncDialogState extends State<_DatabaseSyncDialog> {
       _isSuccess = true;
     });
 
-    c.updateServerConfig(useProdServer: _useProd);
+    c.updateServerConfig(
+      useProdServer: true,
+      prodServerUrl: _serverUrlCtrl.text.trim(),
+    );
 
     final result = await c.syncRecipesFromDatabase(
       customServerUrl: _serverUrlCtrl.text.trim(),
@@ -295,37 +296,9 @@ class _DatabaseSyncDialogState extends State<_DatabaseSyncDialog> {
               ),
               const SizedBox(height: 14),
 
-              // Server Selector Chips
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  ChoiceChip(
-                    label: const Text('Raspberry Pi (pironman)'),
-                    selected: _useProd,
-                    onSelected: (_) {
-                      setState(() {
-                        _useProd = true;
-                        _serverUrlCtrl.text = widget.controller.prodServerUrl;
-                      });
-                    },
-                  ),
-                  ChoiceChip(
-                    label: const Text('Laragon Lokal (Dev)'),
-                    selected: !_useProd,
-                    onSelected: (_) {
-                      setState(() {
-                        _useProd = false;
-                        _serverUrlCtrl.text = widget.controller.devServerUrl;
-                      });
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-
               TextField(
                 controller: _serverUrlCtrl,
+                keyboardType: TextInputType.url,
                 decoration: const InputDecoration(
                   labelText: 'Server-URL (z. B. https://rhz.internet-box.ch:8449)',
                   prefixIcon: Icon(Icons.dns_outlined),

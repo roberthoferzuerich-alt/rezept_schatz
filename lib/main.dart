@@ -11,6 +11,7 @@ import 'screens/recipe_detail_screen.dart';
 import 'screens/recipe_editor_screen.dart';
 import 'screens/recipe_search_import_screen.dart';
 import 'screens/recipes_overview_screen.dart';
+import 'screens/server_login_screen.dart';
 import 'screens/shopping_list_screen.dart';
 import 'screens/user_manual_screen.dart';
 import 'services/http_overrides_helper.dart';
@@ -174,6 +175,12 @@ class _RezeptSchatzAppState extends State<RezeptSchatzApp> {
           onGenerateRoute: (RouteSettings settings) {
             if (_isReleasesTarget(settings.name)) {
               return _buildReleasesRoute(settings);
+            }
+            if (settings.name == '/server-login') {
+              return MaterialPageRoute<bool>(
+                settings: settings,
+                builder: (_) => ServerLoginScreen(controller: _controller),
+              );
             }
             return _buildHomeRoute(settings);
           },

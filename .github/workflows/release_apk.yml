@@ -38,7 +38,7 @@ jobs:
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
       - name: Tests ausführen
-        run: flutter test
+        run: flutter test --concurrency=1
 
       - name: Android APK bauen
         run: flutter build apk --release

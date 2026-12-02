@@ -1,5 +1,11 @@
 # Release Notes – Rezeptschatz
 
+## v1.2.1 (2026-12-02) – Server-Anmeldung & bereinigter Datenbank-Dialog
+
+- **Neu:** Eigener Material-3-Screen **„Server-Anmeldung“** (`/server-login`) mit **Server-URL**, **Benutzer (E-Mail)**, **Passwort**, Validierung und Sitzungs-Abmeldung.
+- **Verbessert:** Dialog **„Rezepte aus Datenbank aktualisieren“** von der Laragon-Lokal-Dev-Auswahl bereinigt.
+- **Verbessert:** Benutzermenü aufgeräumt; „Abmelden“ leert die Sitzung und öffnet direkt die Server-Anmeldung.
+
 ## v1.2.0 (2026-12-01) – Release-Screen, Release-Prüfung & Datenbank-Sync
 
 - **Neu:** Einheitlicher Material-3-Release-Screen (`Releases & Neuerungen`) im Hauptmenü mit direkter Web-Route (`#/releases` und `?view=releases`).

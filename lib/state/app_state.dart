@@ -1135,6 +1135,17 @@ class RezeptSchatzController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Meldet den aktuellen Benutzer lokal vom Server ab (löscht gespeichertes Token & Passwort).
+  void logout() {
+    if (_userEmail.isNotEmpty) {
+      _tokensByEmail.remove(_userEmail.toLowerCase());
+    }
+    _apiToken = '';
+    _userPassword = '';
+    persistToLocalStorage();
+    notifyListeners();
+  }
+
   /// Ändert das Passwort des aktuell ausgewählten Benutzers direkt auf dem Server.
   Future<({bool success, String message})> changePassword({
     required String currentPassword,
