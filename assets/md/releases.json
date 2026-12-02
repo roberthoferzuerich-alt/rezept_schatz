@@ -1,5 +1,25 @@
 [
   {
+    "version": "1.2.2",
+    "date": "2026-12-02",
+    "title": "Erweiterungen & Fehler direkt melden",
+    "summary": "Neuer Dialog zum Melden von Fehlern und Erweiterungswünschen mit direktem Hintergrund-Versand über den Server ohne E-Mail-App.",
+    "changes": [
+      {
+        "type": "feature",
+        "text": "Neuer Dialog „Erweiterung / Fehler melden“ im Benutzermenü und unter „Mehr >“ mit Bereichsauswahl, Validierung und direktem Versand an den Server (/api/v1/feedback)."
+      },
+      {
+        "type": "feature",
+        "text": "Zusätzliche Optionen für E-Mail-App, GitHub Issue, Teilen und Kopieren in die Zwischenablage."
+      },
+      {
+        "type": "fix",
+        "text": "Dropdown-Overflow im Bereichs-Feld auf schmalen Displays behoben und Android-11+-Queries für mailto/https ergänzt."
+      }
+    ]
+  },
+  {
     "version": "1.2.1",
     "date": "2026-12-02",
     "title": "Server-Anmeldung & bereinigter Datenbank-Dialog",

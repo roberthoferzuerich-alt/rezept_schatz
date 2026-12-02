@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/recipe_models.dart';
 import '../state/app_state.dart';
 import 'database_sync_dialog.dart';
+import 'feedback_report_dialog.dart';
 
 class RezeptSchatzTopBar extends StatelessWidget {
   final RezeptSchatzController controller;
@@ -296,6 +297,8 @@ class RezeptSchatzTopBar extends StatelessWidget {
           controller.navigateTo(AppSection.manual);
         } else if (value == 'releases') {
           Navigator.of(context).pushNamed('/releases');
+        } else if (value == 'feedback') {
+          showFeedbackReportDialog(context, controller);
         } else if (value.startsWith('switch_user_')) {
           final userName = value.replaceFirst('switch_user_', '');
           final target = RezeptSchatzController.defaultFamilyUsers.firstWhere(
@@ -439,6 +442,15 @@ class RezeptSchatzTopBar extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             leading: Icon(Icons.new_releases_outlined, color: Color(0xFF2E7D32)),
             title: Text('Releases & Neuerungen'),
+          ),
+        ),
+        const PopupMenuItem(
+          value: 'feedback',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.feedback_outlined, color: Color(0xFF2E7D32)),
+            title: Text('Erweiterung / Fehler melden'),
           ),
         ),
         PopupMenuItem(
@@ -725,6 +737,8 @@ class RezeptSchatzTopBar extends StatelessWidget {
       onSelected: (value) {
         if (value == 'releases') {
           Navigator.of(context).pushNamed('/releases');
+        } else if (value == 'feedback') {
+          showFeedbackReportDialog(context, controller);
         } else if (value is AppSection) {
           controller.navigateTo(value);
         }
@@ -769,6 +783,16 @@ class RezeptSchatzTopBar extends StatelessWidget {
             leading: Icon(Icons.new_releases_outlined, color: Color(0xFF2E7D32)),
             title: Text('Releases & Neuerungen'),
             subtitle: Text('Versionshistorie & aktuelle Änderungen'),
+          ),
+        ),
+        PopupMenuItem<Object>(
+          value: 'feedback',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.feedback_outlined, color: Color(0xFF2E7D32)),
+            title: Text('Erweiterung / Fehler melden'),
+            subtitle: Text('Wünsche, Ideen oder Probleme direkt melden'),
           ),
         ),
         PopupMenuDivider(),

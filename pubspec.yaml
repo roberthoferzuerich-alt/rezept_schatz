@@ -1,7 +1,7 @@
 name: rezept_schatz
 description: "A new Flutter project."
 publish_to: 'none'
-version: 1.2.1+9
+version: 1.2.2+10
 
 environment:
   sdk: ^3.13.4

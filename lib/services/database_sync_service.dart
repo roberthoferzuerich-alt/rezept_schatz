@@ -562,6 +562,66 @@ class DatabaseSyncService {
     }
   }
 
+  /// Sends a bug report or feature request to `POST /api/v1/feedback` so Laravel can email it directly.
+  static Future<({bool success, String message})> sendFeedbackToServer({
+    required String configuredServerUrl,
+    required String type,
+    required String area,
+    required String title,
+    required String description,
+    required String appVersion,
+    required String userName,
+    required String userEmail,
+    required String recipientEmail,
+    String? bearerToken,
+  }) async {
+    final baseUrl = normalizeBaseUrl(configuredServerUrl);
+    if (baseUrl.isEmpty) {
+      return (success: false, message: 'Keine Server-URL konfiguriert.');
+    }
+
+    try {
+      final res = await _requestJson(
+        method: 'POST',
+        url: '$baseUrl/api/v1/feedback',
+        bearerToken: bearerToken,
+        body: {
+          'type': type,
+          'area': area,
+          'title': title,
+          'description': description,
+          'app_version': appVersion,
+          'user_name': userName,
+          'user_email': userEmail,
+          'recipient_email': recipientEmail,
+        },
+      );
+
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        final serverMsg = res.json?['message']?.toString().trim();
+        return (
+          success: true,
+          message: (serverMsg != null && serverMsg.isNotEmpty)
+              ? serverMsg
+              : 'Meldung wurde direkt per E-Mail über den Server versendet.',
+        );
+      }
+
+      final errMsg = res.json?['message']?.toString().trim();
+      return (
+        success: false,
+        message: (errMsg != null && errMsg.isNotEmpty)
+            ? errMsg
+            : 'Server-Antwort HTTP ${res.statusCode}',
+      );
+    } catch (e) {
+      return (
+        success: false,
+        message: 'Server nicht erreichbar: $e',
+      );
+    }
+  }
+
   /// Authenticates against `POST /api/v1/auth/login` and returns a Sanctum Bearer token.
   static Future<String> login({
     required String baseUrl,

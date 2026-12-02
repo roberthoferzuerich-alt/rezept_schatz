@@ -1,5 +1,11 @@
 # Release Notes – Rezeptschatz
 
+## v1.2.2 (2026-12-02) – Erweiterungen & Fehler direkt melden
+
+- **Neu:** Dialog **„Erweiterung / Fehler melden“** im Benutzermenü und unter **„Mehr >“** mit direktem Hintergrund-Versand über den Server (`/api/v1/feedback`) – funktioniert auch ohne installierte E-Mail-App.
+- **Neu:** Zusätzliche Aktionen für E-Mail-App, GitHub Issue, Teilen und Kopieren.
+- **Behoben:** Rechtsseitiger Overflow im Bereichs-Dropdown behoben sowie Android-11+-`<queries>` für `mailto` und `https` ergänzt.
+
 ## v1.2.1 (2026-12-02) – Server-Anmeldung & bereinigter Datenbank-Dialog
 
 - **Neu:** Eigener Material-3-Screen **„Server-Anmeldung“** (`/server-login`) mit **Server-URL**, **Benutzer (E-Mail)**, **Passwort**, Validierung und Sitzungs-Abmeldung.
