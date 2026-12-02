@@ -276,7 +276,7 @@ class RezeptSchatzController extends ChangeNotifier {
           '[Lokaler Speicher] ${_recipes.length} Rezepte, ${_categories.length} Kategorien geladen aus: $_storagePath',
         );
       } else {
-        await persistToLocalStorage();
+        await _writeToLocalStorage();
       }
     } catch (e) {
       _consoleLogs.insert(0, '[Lokaler Speicher] Fehler beim Laden: $e');
