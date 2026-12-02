@@ -6,7 +6,7 @@ void main() {
     test(
       'updateServerConfig keeps existing apiToken when email, password and serverUrl are unchanged',
       () async {
-        final controller = RezeptSchatzController();
+        final controller = RezeptSchatzController(enableStartupSync: false);
         await controller.reloadFromLocalStorage();
 
         final origName = controller.userName;
@@ -34,10 +34,9 @@ void main() {
           expect(controller.apiToken, 'valid-token-abc');
           expect(controller.userPassword, 'secret-password-1');
         } finally {
+          controller.logout();
+          controller.switchToFamilyUser(origName, origEmail, origPassword);
           controller.updateServerConfig(
-            userName: origName,
-            userEmail: origEmail,
-            userPassword: origPassword.isNotEmpty ? origPassword : null,
             apiToken: origToken,
             prodServerUrl: origProdUrl,
           );
@@ -50,7 +49,7 @@ void main() {
     test(
       'switchToFamilyUser preserves both password and token per user across reloads',
       () async {
-        final controller = RezeptSchatzController();
+        final controller = RezeptSchatzController(enableStartupSync: false);
         await controller.reloadFromLocalStorage();
 
         final origName = controller.userName;
@@ -84,7 +83,7 @@ void main() {
           await controller.persistToLocalStorage();
 
           // Fresh controller must restore Robert's password & token from disk, and switching to Annemarie must also restore hers
-          final reloaded = RezeptSchatzController();
+          final reloaded = RezeptSchatzController(enableStartupSync: false);
           await reloaded.reloadFromLocalStorage();
           expect(reloaded.userPassword, 'pw-robert');
           expect(reloaded.apiToken, 'tok-robert');
@@ -97,6 +96,7 @@ void main() {
           expect(reloaded.apiToken, 'tok-annemarie');
           reloaded.dispose();
         } finally {
+          controller.logout();
           controller.switchToFamilyUser(origName, origEmail, origPassword);
           controller.updateServerConfig(apiToken: origToken);
           await controller.persistToLocalStorage();

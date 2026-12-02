@@ -83,7 +83,9 @@ class RezeptSchatzController extends ChangeNotifier {
     '[MySQL] Datenbank geladen • Gemini KI-Modul (gemini-3-flash-preview) bereit.',
   ];
 
-  RezeptSchatzController() {
+  final bool enableStartupSync;
+
+  RezeptSchatzController({this.enableStartupSync = true}) {
     _initDefaultData();
     _initialLoadFuture = _loadFromLocalStorage();
   }
@@ -287,7 +289,7 @@ class RezeptSchatzController extends ChangeNotifier {
 
   /// Runs silent auto-sync (if credentials/token exist) and checks for app updates on startup.
   void _triggerStartupBackgroundChecks() {
-    if (_autoSyncTriggered || _isDisposed) return;
+    if (!enableStartupSync || _autoSyncTriggered || _isDisposed) return;
     _autoSyncTriggered = true;
 
     final hasAuth =
