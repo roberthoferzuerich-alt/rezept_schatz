@@ -1,5 +1,25 @@
 [
   {
+    "version": "1.2.3",
+    "date": "2026-12-02",
+    "title": "Echtes natives Drucken & stabile Passwort-/Bilder-Speicherung",
+    "summary": "Rezepte lassen sich jetzt direkt über den echten System-Druckdialog drucken oder als PDF teilen. Zudem bleiben Passwörter, API-Tokens und geschützte Rezeptbilder dauerhaft stabil gespeichert.",
+    "changes": [
+      {
+        "type": "feature",
+        "text": "Echtes natives Drucken (A4-Rezeptdruck mit skalierten Portionen über den System-Druckdialog) sowie „PDF teilen“ in der Rezeptansicht."
+      },
+      {
+        "type": "fix",
+        "text": "API-Token wird bei unveränderten Zugangsdaten oder kurzen Netzwerkfehlern nicht mehr gelöscht, sodass geschützte Rezeptbilder dauerhaft sichtbar bleiben."
+      },
+      {
+        "type": "fix",
+        "text": "Passwörter werden pro Familienmitglied gespeichert, atomar auf das Gerät geschrieben und nicht mehr beim App-Start überschrieben."
+      }
+    ]
+  },
+  {
     "version": "1.2.2",
     "date": "2026-12-02",
     "title": "Erweiterungen & Fehler direkt melden",

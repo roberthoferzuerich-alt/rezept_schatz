@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import '../models/recipe_models.dart';
+import '../services/recipe_print_service.dart';
 import '../state/app_state.dart';
 import '../widgets/database_sync_dialog.dart';
 import '../widgets/recipe_visual_banner.dart';
@@ -1358,8 +1359,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   ),
                 ),
                 const Divider(),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 10,
+                  runSpacing: 8,
                   children: [
                     OutlinedButton.icon(
                       onPressed: () {
@@ -1390,20 +1393,49 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                       icon: const Icon(Icons.copy),
                       label: const Text('Text kopieren'),
                     ),
-                    const SizedBox(width: 10),
-                    FilledButton.icon(
-                      onPressed: () {
+                    OutlinedButton.icon(
+                      onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
                         Navigator.pop(ctx);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Druckauftrag / PDF-Export für „${recipe.title}“ vorbereitet.',
+                        try {
+                          await RecipePrintService.shareRecipePdf(
+                            recipe,
+                            activeServings: _activeServings,
+                          );
+                        } catch (e) {
+                          messenger.showSnackBar(
+                            SnackBar(
+                              backgroundColor: Colors.red.shade800,
+                              content: Text('PDF-Export fehlgeschlagen: $e'),
                             ),
-                          ),
-                        );
+                          );
+                        }
                       },
-                      icon: const Icon(Icons.picture_as_pdf),
-                      label: const Text('Jetzt drucken / Als PDF speichern'),
+                      icon: const Icon(Icons.picture_as_pdf_outlined),
+                      label: const Text('PDF teilen'),
+                    ),
+                    FilledButton.icon(
+                      onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        Navigator.pop(ctx);
+                        try {
+                          await RecipePrintService.printRecipe(
+                            recipe,
+                            activeServings: _activeServings,
+                          );
+                        } catch (e) {
+                          messenger.showSnackBar(
+                            SnackBar(
+                              backgroundColor: Colors.red.shade800,
+                              content: Text(
+                                'Druckdialog konnte nicht geöffnet werden: $e',
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.print),
+                      label: const Text('Jetzt drucken'),
                     ),
                   ],
                 ),

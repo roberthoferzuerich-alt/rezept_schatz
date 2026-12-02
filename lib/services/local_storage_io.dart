@@ -71,7 +71,20 @@ Future<bool> saveRawData(String key, String content) async {
   try {
     final file = await _resolveStorageFile(key);
     await file.parent.create(recursive: true);
-    await file.writeAsString(content, flush: true);
+    // Write atomically via a temporary file so an interrupted write cannot corrupt saved credentials.
+    final tmpFile = File('${file.path}.tmp');
+    await tmpFile.writeAsString(content, flush: true);
+    try {
+      await tmpFile.rename(file.path);
+    } catch (_) {
+      // Fallback on Windows if target file is momentarily locked
+      await file.writeAsString(content, flush: true);
+      if (await tmpFile.exists()) {
+        try {
+          await tmpFile.delete();
+        } catch (_) {}
+      }
+    }
     return true;
   } catch (_) {
     return false;

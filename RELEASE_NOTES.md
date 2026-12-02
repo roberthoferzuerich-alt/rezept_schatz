@@ -1,5 +1,11 @@
 # Release Notes – Rezeptschatz
 
+## v1.2.3 (2026-12-02) – Echtes natives Drucken & stabile Passwort-/Bilder-Speicherung
+
+- **Neu:** Echtes natives Drucken (A4-Rezeptseite mit skalierten Portionen direkt über den Android-/System-Druckdialog) sowie **„PDF teilen“** in der Rezeptansicht.
+- **Behoben:** API-Token wird bei unveränderten Zugangsdaten und kurzen Netzwerkaussetzern nicht mehr verworfen – geschützte Rezeptbilder bleiben stabil sichtbar.
+- **Behoben:** Passwörter bleiben pro Familienmitglied gespeichert, werden atomar geschrieben und können beim App-Start nicht mehr überschrieben werden.
+
 ## v1.2.2 (2026-12-02) – Erweiterungen & Fehler direkt melden
 
 - **Neu:** Dialog **„Erweiterung / Fehler melden“** im Benutzermenü und unter **„Mehr >“** mit direktem Hintergrund-Versand über den Server (`/api/v1/feedback`) – funktioniert auch ohne installierte E-Mail-App.

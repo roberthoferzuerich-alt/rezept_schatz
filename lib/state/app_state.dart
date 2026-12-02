@@ -22,6 +22,7 @@ class RezeptSchatzController extends ChangeNotifier {
   DateTime? _lastLocallySavedAt;
   bool _isDisposed = false;
   Future<bool> _persistQueue = Future<bool>.value(true);
+  late final Future<void> _initialLoadFuture;
 
   @override
   void dispose() {
@@ -61,6 +62,7 @@ class RezeptSchatzController extends ChangeNotifier {
   String _userPassword = '';
   String _apiToken = '';
   final Map<String, String> _tokensByEmail = {};
+  final Map<String, String> _passwordsByEmail = {};
   String _prodServerUrl = 'https://rhz.internet-box.ch:8449';
   String _devServerUrl = 'http://Rezeptschatz.test:8081';
   bool _useProdServer = true;
@@ -83,7 +85,7 @@ class RezeptSchatzController extends ChangeNotifier {
 
   RezeptSchatzController() {
     _initDefaultData();
-    _loadFromLocalStorage();
+    _initialLoadFuture = _loadFromLocalStorage();
   }
 
   void _initDefaultData() {
@@ -200,6 +202,19 @@ class RezeptSchatzController extends ChangeNotifier {
           if (_apiToken.isNotEmpty && _userEmail.isNotEmpty) {
             _tokensByEmail[_userEmail.toLowerCase()] = _apiToken;
           }
+          if (s['passwordsByEmail'] is Map) {
+            _passwordsByEmail.clear();
+            (s['passwordsByEmail'] as Map).forEach((k, v) {
+              if (k is String && v is String && v.isNotEmpty) {
+                _passwordsByEmail[k.toLowerCase()] = v;
+              }
+            });
+          }
+          if (_userPassword.isNotEmpty && _userEmail.isNotEmpty) {
+            _passwordsByEmail[_userEmail.toLowerCase()] = _userPassword;
+          } else if (_userPassword.isEmpty && _userEmail.isNotEmpty) {
+            _userPassword = _passwordsByEmail[_userEmail.toLowerCase()] ?? '';
+          }
           if (s['prodServerUrl'] is String) _prodServerUrl = s['prodServerUrl'];
           if (s['devServerUrl'] is String) _devServerUrl = s['devServerUrl'];
           if (s['useProdServer'] is bool) _useProdServer = s['useProdServer'];
@@ -297,10 +312,23 @@ class RezeptSchatzController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> reloadFromLocalStorage() => _loadFromLocalStorage();
+  Future<void> reloadFromLocalStorage() async {
+    if (!_isStorageLoaded) {
+      await _initialLoadFuture;
+      return;
+    }
+    await _loadFromLocalStorage();
+  }
 
   Future<bool> persistToLocalStorage() {
-    final next = _persistQueue.then((_) => _writeToLocalStorage());
+    final next = _persistQueue.then((_) async {
+      // Wait for initial load to finish so early UI actions never overwrite saved credentials.
+      if (!_isStorageLoaded) {
+        await _initialLoadFuture;
+      }
+      if (_isDisposed) return false;
+      return _writeToLocalStorage();
+    });
     _persistQueue = next.catchError((_) => false);
     return next;
   }
@@ -319,6 +347,7 @@ class RezeptSchatzController extends ChangeNotifier {
         userPassword: _userPassword,
         apiToken: _apiToken,
         tokensByEmail: _tokensByEmail,
+        passwordsByEmail: _passwordsByEmail,
         prodServerUrl: _prodServerUrl,
         devServerUrl: _devServerUrl,
         useProdServer: _useProdServer,
@@ -1085,17 +1114,48 @@ class RezeptSchatzController extends ChangeNotifier {
     String? geminiApiKey,
   }) {
     if (userName != null) _userName = userName;
-    if (userEmail != null && userEmail != _userEmail) {
-      _userEmail = userEmail;
-      _apiToken = '';
+    if (userEmail != null) {
+      final normalized = userEmail.trim();
+      if (normalized != _userEmail) {
+        if (_userEmail.isNotEmpty && _apiToken.isNotEmpty) {
+          _tokensByEmail[_userEmail.toLowerCase()] = _apiToken;
+        }
+        if (_userEmail.isNotEmpty && _userPassword.isNotEmpty) {
+          _passwordsByEmail[_userEmail.toLowerCase()] = _userPassword;
+        }
+        _userEmail = normalized;
+        _apiToken = _tokensByEmail[normalized.toLowerCase()] ?? '';
+      }
     }
     if (userPassword != null && userPassword.isNotEmpty) {
-      _userPassword = userPassword;
-      _apiToken = '';
+      if (userPassword != _userPassword) {
+        _userPassword = userPassword;
+        _apiToken = '';
+      }
+      if (_userEmail.isNotEmpty) {
+        _passwordsByEmail[_userEmail.toLowerCase()] = _userPassword;
+      }
     }
-    if (apiToken != null) _apiToken = apiToken;
-    if (prodServerUrl != null) _prodServerUrl = prodServerUrl;
-    if (devServerUrl != null) _devServerUrl = devServerUrl;
+    if (apiToken != null) {
+      _apiToken = apiToken;
+      if (_userEmail.isNotEmpty && apiToken.isNotEmpty) {
+        _tokensByEmail[_userEmail.toLowerCase()] = apiToken;
+      }
+    }
+    if (prodServerUrl != null) {
+      final normalizedUrl = prodServerUrl.trim();
+      if (normalizedUrl.isNotEmpty && normalizedUrl != _prodServerUrl) {
+        _prodServerUrl = normalizedUrl;
+        if (_useProdServer) _apiToken = '';
+      }
+    }
+    if (devServerUrl != null) {
+      final normalizedUrl = devServerUrl.trim();
+      if (normalizedUrl.isNotEmpty && normalizedUrl != _devServerUrl) {
+        _devServerUrl = normalizedUrl;
+        if (!_useProdServer) _apiToken = '';
+      }
+    }
     if (useProdServer != null && useProdServer != _useProdServer) {
       _useProdServer = useProdServer;
       _apiToken = '';
@@ -1122,14 +1182,22 @@ class RezeptSchatzController extends ChangeNotifier {
     },
   ];
 
-  /// Schneller Benutzerwechsel zwischen Familienmitgliedern (isoliert pro Benutzer-Token)
+  /// Schneller Benutzerwechsel zwischen Familienmitgliedern (isoliert pro Benutzer-Token & Passwort)
   void switchToFamilyUser(String name, String email, [String password = '']) {
     if (_userEmail.isNotEmpty && _apiToken.isNotEmpty) {
       _tokensByEmail[_userEmail.toLowerCase()] = _apiToken;
     }
+    if (_userEmail.isNotEmpty && _userPassword.isNotEmpty) {
+      _passwordsByEmail[_userEmail.toLowerCase()] = _userPassword;
+    }
     _userName = name;
     _userEmail = email;
-    _userPassword = password;
+    if (password.isNotEmpty) {
+      _userPassword = password;
+      _passwordsByEmail[email.toLowerCase()] = password;
+    } else {
+      _userPassword = _passwordsByEmail[email.toLowerCase()] ?? '';
+    }
     _apiToken = _tokensByEmail[email.toLowerCase()] ?? '';
     persistToLocalStorage();
     notifyListeners();
@@ -1139,6 +1207,7 @@ class RezeptSchatzController extends ChangeNotifier {
   void logout() {
     if (_userEmail.isNotEmpty) {
       _tokensByEmail.remove(_userEmail.toLowerCase());
+      _passwordsByEmail.remove(_userEmail.toLowerCase());
     }
     _apiToken = '';
     _userPassword = '';
@@ -1187,21 +1256,37 @@ class RezeptSchatzController extends ChangeNotifier {
       );
     }
 
+    final previousToken = _apiToken;
+
     if (email != null && email.trim().isNotEmpty) {
-      _userEmail = email.trim();
-      _apiToken = '';
+      final normalizedEmail = email.trim();
+      if (normalizedEmail != _userEmail) {
+        _userEmail = normalizedEmail;
+        _apiToken = _tokensByEmail[normalizedEmail.toLowerCase()] ?? '';
+      }
     }
     if (password != null && password.isNotEmpty) {
-      _userPassword = password;
-      _apiToken = '';
+      if (password != _userPassword) {
+        _userPassword = password;
+        _apiToken = '';
+      }
+      if (_userEmail.isNotEmpty) {
+        _passwordsByEmail[_userEmail.toLowerCase()] = _userPassword;
+      }
     }
     if (customServerUrl != null && customServerUrl.trim().isNotEmpty) {
+      final normalizedUrl = customServerUrl.trim();
       if (_useProdServer) {
-        _prodServerUrl = customServerUrl.trim();
+        if (normalizedUrl != _prodServerUrl) {
+          _prodServerUrl = normalizedUrl;
+          _apiToken = '';
+        }
       } else {
-        _devServerUrl = customServerUrl.trim();
+        if (normalizedUrl != _devServerUrl) {
+          _devServerUrl = normalizedUrl;
+          _apiToken = '';
+        }
       }
-      _apiToken = '';
     }
 
     _isSyncing = true;
@@ -1218,6 +1303,10 @@ class RezeptSchatzController extends ChangeNotifier {
       );
 
       if (!result.success) {
+        // Restore previous valid token on transient network errors so cached/protected images keep loading.
+        if (!result.requiresAuth && _apiToken.isEmpty && previousToken.isNotEmpty) {
+          _apiToken = previousToken;
+        }
         _lastSyncError = result.message;
         _consoleLogs.insert(
           0,

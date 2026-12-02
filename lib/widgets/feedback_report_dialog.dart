@@ -30,7 +30,7 @@ class FeedbackReportDialog extends StatefulWidget {
   const FeedbackReportDialog({
     super.key,
     required this.controller,
-    this.appVersion = '1.2.2',
+    this.appVersion = '1.2.3',
     this.recipientEmail = 'robert.hofer.zuerich@bluewin.ch',
     this.githubRepoSlug = 'roberthoferzuerich-alt/rezept_schatz',
   });
