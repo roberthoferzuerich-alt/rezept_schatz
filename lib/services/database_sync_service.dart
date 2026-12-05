@@ -475,31 +475,69 @@ class DatabaseSyncService {
     return url;
   }
 
-  /// Builds candidate base URLs so that if `:8449` is unreachable (or standard port 443 is used),
-  /// it automatically falls back to `https://rhz.internet-box.ch`.
+  /// Default LAN fallback for the Raspberry Pi (pironman) when external port forwarding :8449
+  /// is temporarily missing (e.g. after a Swisscom Internet-Box firmware update).
+  static const String defaultLanFallbackUrl = 'https://192.168.1.119:8449';
+
+  /// Builds candidate base URLs:
+  /// - If an `internet-box.ch` host is used without port, also tries `:8449`.
+  /// - If an `internet-box.ch` host is configured, adds the local Raspberry Pi LAN fallback
+  ///   (`https://192.168.1.119:8449`) so syncing at home on Wi-Fi continues to work even if
+  ///   external port forwarding 8449 was reset by the router.
   static List<String> candidateBaseUrls(String configuredUrl) {
     final primary = normalizeBaseUrl(configuredUrl);
     final candidates = <String>[primary];
 
     final uri = Uri.tryParse(primary);
-    if (uri != null && uri.hasPort) {
-      final withoutPort = Uri(
-        scheme: uri.scheme,
-        host: uri.host,
-      ).toString();
-      if (!candidates.contains(withoutPort)) {
-        candidates.add(withoutPort);
+    if (uri != null && uri.host.contains('internet-box.ch')) {
+      if (!uri.hasPort) {
+        final withPort = '${uri.scheme}://${uri.host}:8449';
+        if (!candidates.contains(withPort)) {
+          candidates.add(withPort);
+        }
       }
-    } else if (uri != null &&
-        !uri.hasPort &&
-        uri.host.contains('internet-box.ch')) {
-      final withPort = '${uri.scheme}://${uri.host}:8449';
-      if (!candidates.contains(withPort)) {
-        candidates.add(withPort);
+      if (!candidates.contains(defaultLanFallbackUrl)) {
+        candidates.add(defaultLanFallbackUrl);
       }
     }
 
     return candidates;
+  }
+
+  /// Formats HTTP/network errors into concise German messages without dumping raw HTML pages.
+  static String formatFriendlyError(
+    Object? error, {
+    required String configuredServerUrl,
+  }) {
+    final raw = (error?.toString() ?? '').replaceFirst('Exception: ', '').trim();
+    final lower = raw.toLowerCase();
+
+    if (error is TimeoutException ||
+        lower.contains('timed out') ||
+        lower.contains('timeoutexception')) {
+      return 'Server unter $configuredServerUrl nicht erreichbar (Zeitüberschreitung). '
+          'Bitte Raspberry Pi und Portweiterleitung 8449 in der Internet-Box prüfen.';
+    }
+
+    if (error is SocketException ||
+        lower.contains('connection refused') ||
+        lower.contains('failed host lookup') ||
+        lower.contains('network is unreachable')) {
+      return 'Verbindung zu $configuredServerUrl fehlgeschlagen. '
+          'Bitte Internetverbindung, Raspberry Pi und Portweiterleitung 8449 prüfen.';
+    }
+
+    if (lower.contains('<!doctype') || lower.contains('<html')) {
+      final codeMatch = RegExp(r'HTTP\s*(\d{3})').firstMatch(raw);
+      final code = codeMatch != null ? ' (HTTP ${codeMatch.group(1)})' : '';
+      return 'Rezeptschatz-API unter $configuredServerUrl nicht gefunden$code. '
+          'Bitte Server-URL (inkl. :8449) und Portweiterleitung in der Internet-Box prüfen.';
+    }
+
+    if (raw.isEmpty) {
+      return 'Server unter $configuredServerUrl nicht erreichbar.';
+    }
+    return raw.length > 260 ? '${raw.substring(0, 257)}...' : raw;
   }
 
   /// Performs an HTTP JSON request using `dart:io` [HttpClient].
@@ -657,8 +695,17 @@ class DatabaseSyncService {
       throw DatabaseAuthException(errMsg);
     }
 
+    final rawDetail = res.json?['message']?.toString() ?? res.rawBody;
+    if (rawDetail.trimLeft().toLowerCase().startsWith('<!doctype') ||
+        rawDetail.trimLeft().toLowerCase().startsWith('<html')) {
+      throw Exception(
+        'Rezeptschatz-API unter $baseUrl nicht gefunden (HTTP ${res.statusCode}). '
+        'Bitte Port :8449 und die Portweiterleitung in der Internet-Box prüfen.',
+      );
+    }
+
     throw Exception(
-      'Login fehlgeschlagen (HTTP ${res.statusCode}): ${res.json?['message'] ?? res.rawBody}',
+      'Login fehlgeschlagen (HTTP ${res.statusCode}): $rawDetail',
     );
   }
 
@@ -671,9 +718,11 @@ class DatabaseSyncService {
     required List<RecipeCategory> existingCategories,
   }) async {
     final urlsToTry = candidateBaseUrls(configuredServerUrl);
+    Object? primaryError;
     Object? lastError;
 
-    for (final baseUrl in urlsToTry) {
+    for (var i = 0; i < urlsToTry.length; i++) {
+      final baseUrl = urlsToTry[i];
       try {
         return await _fetchFromSingleBaseUrl(
           baseUrl: baseUrl,
@@ -690,16 +739,19 @@ class DatabaseSyncService {
           message: authErr.message,
         );
       } catch (e) {
+        if (i == 0) primaryError = e;
         lastError = e;
       }
     }
 
-    final errText = lastError?.toString() ?? 'Unbekannter Verbindungsfehler';
+    final friendly = formatFriendlyError(
+      primaryError ?? lastError,
+      configuredServerUrl: urlsToTry.first,
+    );
     return DatabaseSyncResult(
       success: false,
       serverUrlUsed: urlsToTry.first,
-      message:
-          'Datenbank unter ${urlsToTry.join(' / ')} nicht erreichbar: $errText',
+      message: friendly,
     );
   }
 

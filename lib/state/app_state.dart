@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../data/seed_data.dart';
 import '../models/recipe_models.dart';
 import '../services/database_sync_service.dart';
+import '../services/error_reporter_service.dart';
 import '../services/image_cache_service.dart';
 import '../services/local_storage_service.dart';
 import '../services/recipe_services.dart';
@@ -282,9 +283,19 @@ class RezeptSchatzController extends ChangeNotifier {
       _consoleLogs.insert(0, '[Lokaler Speicher] Fehler beim Laden: $e');
     } finally {
       _isStorageLoaded = true;
+      _syncErrorReporterContext();
       _safeNotify();
       _triggerStartupBackgroundChecks();
     }
+  }
+
+  void _syncErrorReporterContext() {
+    ErrorReporterService.configureContext(
+      serverUrl: activeServerUrl,
+      userName: _userName,
+      userEmail: _userEmail,
+      bearerToken: _apiToken,
+    );
   }
 
   /// Runs silent auto-sync (if credentials/token exist) and checks for app updates on startup.
@@ -1314,6 +1325,14 @@ class RezeptSchatzController extends ChangeNotifier {
           0,
           '[MySQL Sync] FEHLER (${result.serverUrlUsed}): ${result.message}',
         );
+        if (!result.requiresAuth && enableStartupSync) {
+          _syncErrorReporterContext();
+          ErrorReporterService.reportError(
+            area: 'Datenbank-Sync & Server',
+            title: 'Datenbank-Sync fehlgeschlagen (${result.serverUrlUsed})',
+            details: result.message,
+          );
+        }
         return result;
       }
 
@@ -1322,6 +1341,10 @@ class RezeptSchatzController extends ChangeNotifier {
         if (_userEmail.isNotEmpty) {
           _tokensByEmail[_userEmail.toLowerCase()] = _apiToken;
         }
+      }
+      _syncErrorReporterContext();
+      if (enableStartupSync) {
+        ErrorReporterService.flushQueuedReports();
       }
 
       // Update categories

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import '../models/recipe_models.dart';
+import '../services/error_reporter_service.dart';
 import '../services/recipe_print_service.dart';
 import '../state/app_state.dart';
 import '../widgets/database_sync_dialog.dart';
@@ -1402,7 +1403,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                             recipe,
                             activeServings: _activeServings,
                           );
-                        } catch (e) {
+                        } catch (e, st) {
+                          ErrorReporterService.reportError(
+                            area: 'Drucken / PDF',
+                            title: 'PDF-Export fehlgeschlagen (${recipe.title})',
+                            details: '$e',
+                            stackTrace: st,
+                          );
                           messenger.showSnackBar(
                             SnackBar(
                               backgroundColor: Colors.red.shade800,
@@ -1423,7 +1430,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                             recipe,
                             activeServings: _activeServings,
                           );
-                        } catch (e) {
+                        } catch (e, st) {
+                          ErrorReporterService.reportError(
+                            area: 'Drucken / PDF',
+                            title: 'Druckdialog fehlgeschlagen (${recipe.title})',
+                            details: '$e',
+                            stackTrace: st,
+                          );
                           messenger.showSnackBar(
                             SnackBar(
                               backgroundColor: Colors.red.shade800,

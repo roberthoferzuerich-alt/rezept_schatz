@@ -1,5 +1,11 @@
 # Release Notes – Rezeptschatz
 
+## v1.2.4 (2026-12-05) – Heimnetz-Fallback & automatisches Fehler-Reporting
+
+- **Neu:** Automatisches Fehler-Reporting per E-Mail (`ErrorReporterService`) für unbehandelte App-Fehler, Datenbank-Sync- und Druckfehler – mit 30-Minuten-Spam-Schutz und Offline-Warteschlange.
+- **Verbessert:** Automatischer Heimnetz-Fallback auf `https://192.168.1.119:8449`, wenn die externe Portweiterleitung `8449` der Internet-Box kurzzeitig fehlt.
+- **Behoben:** Rohe HTML-404-Fehlerseiten (z. B. vom NAS auf Port 443) werden durch klare, verständliche Hinweise ersetzt.
+
 ## v1.2.3 (2026-12-02) – Echtes natives Drucken & stabile Passwort-/Bilder-Speicherung
 
 - **Neu:** Echtes natives Drucken (A4-Rezeptseite mit skalierten Portionen direkt über den Android-/System-Druckdialog) sowie **„PDF teilen“** in der Rezeptansicht.

@@ -82,7 +82,7 @@ void main() {
         expect(copiedClipboardText, isNotNull);
         expect(copiedClipboardText, contains('[Fehler]'));
         expect(copiedClipboardText, contains('Foto lädt langsam'));
-        expect(copiedClipboardText, contains('App: Rezeptschatz v1.2.3'));
+        expect(copiedClipboardText, contains('App: Rezeptschatz v1.2.4'));
         expect(
           find.text('Meldung wurde in die Zwischenablage kopiert.'),
           findsOneWidget,

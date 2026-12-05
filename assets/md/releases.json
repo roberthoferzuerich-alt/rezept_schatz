@@ -1,5 +1,25 @@
 [
   {
+    "version": "1.2.4",
+    "date": "2026-12-05",
+    "title": "Heimnetz-Fallback & automatisches Fehler-Reporting per E-Mail",
+    "summary": "Automatischer LAN-Fallback auf den Raspberry Pi bei fehlender Portweiterleitung, klare Fehlermeldungen ohne HTML-Code sowie automatischer E-Mail-Versand wichtiger App-Fehler.",
+    "changes": [
+      {
+        "type": "feature",
+        "text": "Automatisches Fehler-Reporting per E-Mail (ErrorReporterService) für unbehandelte App-Fehler, Datenbank-Sync- und Druckfehler – inkl. 30-Minuten-Spam-Schutz und Offline-Warteschlange."
+      },
+      {
+        "type": "improvement",
+        "text": "Automatischer Heimnetz-Fallback auf https://192.168.1.119:8449, falls die externe Portweiterleitung 8449 der Internet-Box vorübergehend fehlt."
+      },
+      {
+        "type": "fix",
+        "text": "Rohe HTML-404-Fehlerseiten werden abgefangen und durch klare deutsche Hinweise zur Server-URL und Portweiterleitung 8449 ersetzt."
+      }
+    ]
+  },
+  {
     "version": "1.2.3",
     "date": "2026-12-02",
     "title": "Echtes natives Drucken & stabile Passwort-/Bilder-Speicherung",

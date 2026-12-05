@@ -14,12 +14,36 @@ import 'screens/recipes_overview_screen.dart';
 import 'screens/server_login_screen.dart';
 import 'screens/shopping_list_screen.dart';
 import 'screens/user_manual_screen.dart';
+import 'services/error_reporter_service.dart';
 import 'services/http_overrides_helper.dart';
 import 'state/app_state.dart';
 import 'widgets/top_navigation_bar.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   configureHttpOverrides();
+
+  final previousOnError = FlutterError.onError;
+  FlutterError.onError = (FlutterErrorDetails details) {
+    previousOnError?.call(details);
+    ErrorReporterService.reportError(
+      area: 'App-Absturz / UI',
+      title: details.exceptionAsString(),
+      details: details.toString(),
+      stackTrace: details.stack,
+    );
+  };
+
+  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+    ErrorReporterService.reportError(
+      area: 'Unbehandelter App-Fehler',
+      title: error.toString(),
+      details: error.toString(),
+      stackTrace: stack,
+    );
+    return false;
+  };
+
   runApp(const RezeptSchatzApp());
 }
 
